@@ -1,0 +1,7 @@
+{
+  "name": "Notes",
+  "description": "Google Keep inspired notes application with rich checklists, color tags, pinned notes, and instant search.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
