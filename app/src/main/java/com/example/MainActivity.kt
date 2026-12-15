@@ -14,6 +14,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.example.cloud.CloudDialog
+import com.example.update.UpdateDialog
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -49,8 +55,21 @@ fun NotesApp(viewModel: NotesViewModel = viewModel()) {
     val isGridView by viewModel.isGridView.collectAsStateWithLifecycle()
     val allLabels by viewModel.allLabels.collectAsStateWithLifecycle()
 
+    var cloudOpen by rememberSaveable { mutableStateOf(false) }
+    var updateRequest by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        if (!BuildConfig.DEBUG && updateRequest == null) updateRequest = "automatic"
+    }
+    if (cloudOpen) CloudDialog { cloudOpen = false }
+    updateRequest?.let { mode ->
+        androidx.compose.runtime.key(mode) {
+            UpdateDialog(automatic = mode == "automatic", onClose = { updateRequest = null })
+        }
+    }
+
     AnimatedContent(
         targetState = editorState,
+        contentKey = { state -> if (state == null) "list" else "editor:${state.noteId}" },
         transitionSpec = {
             fadeIn() togetherWith fadeOut()
         },
@@ -84,7 +103,9 @@ fun NotesApp(viewModel: NotesViewModel = viewModel()) {
                 selectedLabel = selectedLabel,
                 searchQuery = searchQuery,
                 isGridView = isGridView,
-                allLabels = allLabels
+                allLabels = allLabels,
+                onCloud = { cloudOpen = true },
+                onUpdates = { updateRequest = "manual" }
             )
         }
     }

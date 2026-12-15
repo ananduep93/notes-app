@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface NotesDao {
+    @Query("SELECT * FROM notes ORDER BY id")
+    suspend fun snapshot(): List<NoteEntity>
+
 
     @Query("SELECT * FROM notes WHERE isDeleted = 0 AND isArchived = 0 ORDER BY isPinned DESC, updatedAt DESC")
     fun getActiveNotes(): Flow<List<NoteEntity>>

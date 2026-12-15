@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Delete
@@ -64,7 +66,9 @@ fun KeepDrawer(
     onSelectLabel: (String) -> Unit,
     onAddLabel: (String) -> Unit,
     onCloseDrawer: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCloud: () -> Unit = {},
+    onUpdates: () -> Unit = {}
 ) {
     var showCreateLabelDialog by remember { mutableStateOf(false) }
     var newLabelInput by remember { mutableStateOf("") }
@@ -105,7 +109,7 @@ fun KeepDrawer(
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = "Keep Notes",
+                    text = "Notes",
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
@@ -139,6 +143,16 @@ fun KeepDrawer(
                 testTag = "drawer_reminders_item"
             )
 
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+
+            DrawerSectionItem(
+                label = "Cloud backup", icon = Icons.Outlined.CloudUpload, selected = false,
+                onClick = { onCloseDrawer(); onCloud() }, testTag = "cloud_backup"
+            )
+            DrawerSectionItem(
+                label = "Check for updates", icon = Icons.Outlined.SystemUpdate, selected = false,
+                onClick = { onCloseDrawer(); onUpdates() }, testTag = "check_updates"
+            )
             HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
 
             // Labels Section Header

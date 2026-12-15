@@ -1,0 +1,6 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {"collectionGroup": "notesBackups", "fieldPath": "payload", "indexes": []}
+  ]
+}

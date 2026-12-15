@@ -36,7 +36,8 @@ data class NoteEditorState(
     val labels: Set<String> = emptySet(),
     val reminderTime: Long = 0L,
     val isModified: Boolean = false,
-    val updatedAt: Long = System.currentTimeMillis()
+    val updatedAt: Long = System.currentTimeMillis(),
+    val createdAt: Long = updatedAt
 )
 
 class NotesViewModel(application: Application) : AndroidViewModel(application) {
@@ -224,7 +225,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             labels = note.getLabelsList().toSet(),
             reminderTime = note.reminderTime,
             isModified = false,
-            updatedAt = note.updatedAt
+            updatedAt = note.updatedAt,
+            createdAt = note.createdAt
         )
     }
 
@@ -352,6 +354,10 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     fun saveAndCloseEditor() {
         val current = _editorState.value ?: return
+        if (!current.isModified) {
+            _editorState.value = null
+            return
+        }
         val hasChecklistContent = current.isChecklist && current.checklistItems.any { it.text.isNotBlank() }
         val hasTextContent = !current.isChecklist && current.content.isNotBlank()
         val hasTitle = current.title.isNotBlank()
@@ -374,7 +380,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 isDeleted = false,
                 labels = labelsStr,
                 reminderTime = current.reminderTime,
-                createdAt = if (current.noteId == 0L) now else current.updatedAt,
+                createdAt = current.createdAt,
                 updatedAt = now
             )
 
@@ -386,9 +392,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         } else if (current.noteId != 0L) {
-            // Note was cleared, move to trash or delete
+            // Retain the old saved version in Trash instead of deleting it.
             viewModelScope.launch {
-                repository.deletePermanently(current.noteId)
+                repository.getNoteByIdDirect(current.noteId)?.let { repository.moveToTrash(it) }
             }
         }
 
@@ -396,12 +402,6 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun discardOrDeleteCurrentNote() {
-        val current = _editorState.value ?: return
-        if (current.noteId != 0L) {
-            viewModelScope.launch {
-                repository.deletePermanently(current.noteId)
-            }
-        }
         _editorState.value = null
     }
 

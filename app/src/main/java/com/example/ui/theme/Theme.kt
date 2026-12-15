@@ -25,13 +25,13 @@ private val KeepDarkColorScheme = darkColorScheme(
 )
 
 private val KeepLightColorScheme = lightColorScheme(
-    primary = Color(0xFFE37400),
+    primary = Color(0xFF355D49),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFF0D4),
-    onPrimaryContainer = Color(0xFF4E2600),
+    primaryContainer = Color(0xFFD9ECDD),
+    onPrimaryContainer = Color(0xFF19392B),
     secondary = Color(0xFFF29900),
     onSecondary = Color.White,
-    background = Color(0xFFFFFFFF),
+    background = Color(0xFFF8F8F0),
     onBackground = Color(0xFF202124),
     surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF202124),

@@ -80,11 +80,14 @@ fun NotesListScreen(
     searchQuery: String,
     isGridView: Boolean,
     allLabels: List<String>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCloud: () -> Unit = {},
+    onUpdates: () -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
+    var confirmEmptyTrash by remember { mutableStateOf(false) }
     var showQuickColorPicker by remember { mutableStateOf(false) }
     var selectedFilterType by remember { mutableStateOf("All") } // "All", "Notes", "Checklists"
 
@@ -100,6 +103,19 @@ fun NotesListScreen(
     val pinnedNotes = remember(filteredNotes) { filteredNotes.filter { it.isPinned } }
     val otherNotes = remember(filteredNotes) { filteredNotes.filter { !it.isPinned } }
 
+    if (confirmEmptyTrash) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmEmptyTrash = false },
+            title = { Text("Empty trash?") },
+            text = { Text("This permanently deletes all notes in this device’s trash.") },
+            confirmButton = { TextButton(onClick = {
+                confirmEmptyTrash = false
+                viewModel.emptyTrash()
+            }) { Text("Empty trash") } },
+            dismissButton = { TextButton(onClick = { confirmEmptyTrash = false }) { Text("Cancel") } }
+        )
+    }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -110,7 +126,9 @@ fun NotesListScreen(
                 onSelectSection = { viewModel.setSection(it) },
                 onSelectLabel = { viewModel.setLabelFilter(it) },
                 onAddLabel = { viewModel.addCustomLabel(it) },
-                onCloseDrawer = { scope.launch { drawerState.close() } }
+                onCloseDrawer = { scope.launch { drawerState.close() } },
+                onCloud = onCloud,
+                onUpdates = onUpdates
             )
         }
     ) {
@@ -122,6 +140,26 @@ fun NotesListScreen(
                         .fillMaxWidth()
                         .statusBarsPadding()
                 ) {
+                    if (searchQuery.isBlank()) {
+                        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp)) {
+                            Text(
+                                text = selectedLabel ?: when (currentSection) {
+                                    NotesSection.NOTES -> "Your notes"
+                                    NotesSection.REMINDERS -> "Reminders"
+                                    NotesSection.ARCHIVE -> "Archive"
+                                    NotesSection.TRASH -> "Trash"
+                                },
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            val count = displayedNotes.size
+                            Text(
+                                if (count == 1) "1 note" else "$count notes",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
                     KeepSearchBar(
                         query = searchQuery,
                         onQueryChange = { viewModel.setSearchQuery(it) },
@@ -216,7 +254,7 @@ fun NotesListScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(
-                                    onClick = { viewModel.emptyTrash() },
+                                    onClick = { confirmEmptyTrash = true },
                                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                     modifier = Modifier.testTag("empty_trash_button")
                                 ) {
